@@ -49,6 +49,12 @@
             width: 100%;
             margin-top: 10px;
         }
+        #mensajeRegistro {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -60,7 +66,7 @@
             <p>Regístrate en la plataforma COMCAFE</p>
         </div>
         
-        <form action="login.html" method="POST">
+        <form id="formRegistro">
             <div class="form-group">
                 <label for="nombre">Nombre Completo</label>
                 <input type="text" id="nombre" class="form-control" placeholder="Juan Pérez" required>
@@ -82,10 +88,11 @@
 
             <div class="form-group">
                 <label for="password">Contraseña</label>
-                <input type="password" id="password" class="form-control" placeholder="Mínimo 8 caracteres" required>
+                <input type="password" id="password" class="form-control" placeholder="Mínimo 8 caracteres" minlength="6" required>
             </div>
             
             <button type="submit" class="btn btn-secondary btn-block">Registrarse</button>
+            <div id="mensajeRegistro"></div>
         </form>
         
         <div class="auth-footer">
@@ -93,6 +100,47 @@
         </div>
     </div>
 </div>
+
+<script>
+document.getElementById('formRegistro').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const mensajeDiv = document.getElementById('mensajeRegistro');
+    mensajeDiv.textContent = 'Registrando usuario...';
+    mensajeDiv.style.color = '#555';
+
+    const datos = {
+        nombre: document.getElementById('nombre').value.trim(),
+        correo: document.getElementById('correo').value.trim(),
+        rol: document.getElementById('rol').value,
+        password: document.getElementById('password').value
+    };
+
+    try {
+        const response = await fetch('controladores/RegistroController.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await response.json();
+
+        if (resultado.success) {
+            mensajeDiv.style.color = 'green';
+            mensajeDiv.textContent = resultado.message + ' Redirigiendo...';
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        } else {
+            mensajeDiv.style.color = 'red';
+            mensajeDiv.textContent = resultado.message || 'Error al registrar';
+        }
+    } catch (error) {
+        mensajeDiv.style.color = 'red';
+        mensajeDiv.textContent = 'Error de conexión con el servidor PHP';
+        console.error(error);
+    }
+});
+</script>
 
 </body>
 </html>

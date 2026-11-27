@@ -10,13 +10,26 @@ class Usuario {
         $this->db = $conexion->conectar();
     }
 
-    // Busca un usuario por su correo electrónico
-    public function obtenerPorCorreo($correo) {
+    public function buscarPorCorreo($correo) {
         $sql = "SELECT * FROM usuarios WHERE correo = :correo LIMIT 1";
         $stmt = $this->db->prepare($sql);
-        $stmt->bindParam(':correo', $correo, PDO::PARAM_STR);
-        $stmt->execute();
+        $stmt->execute([':correo' => $correo]);
         return $stmt->fetch();
     }
+
+    public function registrar($datos) {
+        $sql = "INSERT INTO usuarios (nombre, correo, password, rol) 
+                VALUES (:nombre, :correo, :password, :rol)";
+        $stmt = $this->db->prepare($sql);
+        $hash = password_hash($datos['password'], PASSWORD_DEFAULT);
+
+        $stmt->execute([
+            ':nombre'   => $datos['nombre'],
+            ':correo'   => $datos['correo'],
+            ':password' => $hash,
+            ':rol'      => $datos['rol'] ?? 'operador'
+        ]);
+
+        return $this->db->lastInsertId();
+    }
 }
-?>

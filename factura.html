@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprobante de Compra - COMCAFE</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+        .factura-box {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 35px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #4a2c18;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #4a2c18;
+            font-size: 26px;
+        }
+        .header p {
+            margin: 3px 0 0;
+            font-size: 13px;
+            color: #666;
+        }
+        .num-factura {
+            text-align: right;
+        }
+        .num-factura span {
+            display: block;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2e6f40;
+        }
+        .grid-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        th, td {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 10px 8px;
+            text-align: left;
+        }
+        th {
+            background: #f1ece8;
+            color: #4a2c18;
+        }
+        .totales {
+            width: 300px;
+            margin-left: auto;
+            font-size: 15px;
+        }
+        .totales div {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+        }
+        .total-final {
+            border-top: 2px solid #4a2c18;
+            font-size: 19px;
+            font-weight: bold;
+            color: #2e6f40;
+            margin-top: 8px;
+            padding-top: 10px !important;
+        }
+        .firmas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 50px;
+            text-align: center;
+            font-size: 13px;
+        }
+        .linea-firma {
+            border-top: 1px solid #555;
+            padding-top: 6px;
+        }
+        .acciones {
+            text-align: center;
+            margin-top: 25px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        .btn-print { background: #2e6f40; color: #fff; }
+        .btn-close { background: #6c757d; color: #fff; }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .factura-box { box-shadow: none; border: none; }
+            .acciones { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="factura-box" id="contenido-factura">
+    <div class="header">
+        <div>
+            <h1>COMCAFE</h1>
+            <p>Comercializadora y Compra de Café</p>
+            <p>Liquidación Oficial de Compra de Café Pergamino</p>
+        </div>
+        <div class="num-factura">
+            <strong>LIQUIDACIÓN N°</strong>
+            <span id="f-id">#0000</span>
+            <small id="f-fecha"></small>
+        </div>
+    </div>
+
+    <div class="grid-info">
+        <div>
+            <strong>Caficultor / Proveedor:</strong> <span id="f-nombre"></span><br>
+            <strong>Cédula / NIT:</strong> <span id="f-cedula"></span>
+        </div>
+        <div>
+            <strong>Finca / Procedencia:</strong> <span id="f-finca"></span><br>
+            <strong>Tipo de Café:</strong> <span id="f-tipo"></span>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sacos</th>
+                <th>Peso Bruto</th>
+                <th>Tara</th>
+                <th>Peso Neto</th>
+                <th>Humedad</th>
+                <th>Factor</th>
+                <th>Broca</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td id="f-sacos"></td>
+                <td id="f-bruto"></td>
+                <td id="f-tara"></td>
+                <td><strong id="f-neto"></strong></td>
+                <td id="f-humedad"></td>
+                <td id="f-factor"></td>
+                <td id="f-broca"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="totales">
+        <div><span>Ajuste por Factor:</span> <strong id="f-ajuste"></strong></div>
+        <div><span>Descuento Humedad:</span> <strong id="f-descuento"></strong></div>
+        <div><span>Precio Final por Kg:</span> <strong id="f-precio-kg"></strong></div>
+        <div class="total-final"><span>TOTAL A PAGAR:</span> <span id="f-total"></span></div>
+    </div>
+
+    <div class="firmas">
+        <div class="linea-firma">Firma Comprador / Autorizado COMCAFE</div>
+        <div class="linea-firma">Firma y Cédula del Caficultor</div>
+    </div>
+
+    <div class="acciones">
+        <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+        <button class="btn btn-close" onclick="window.close()">Cerrar</button>
+    </div>
+</div>
+
+<script>
+    const compra = JSON.parse(localStorage.getItem('comcafe_factura_actual') || 'null');
+
+    if (compra) {
+        document.getElementById('f-id').textContent = '#' + String(compra.id).padStart(4, '0');
+        document.getElementById('f-fecha').textContent = compra.fecha || new Date().toLocaleString('es-CO');
+        document.getElementById('f-nombre').textContent = compra.nombre;
+        document.getElementById('f-cedula').textContent = compra.cedula;
+        document.getElementById('f-finca').textContent = compra.finca || 'No especificada';
+        document.getElementById('f-tipo').textContent = compra.tipo_cafe;
+        document.getElementById('f-sacos').textContent = compra.sacos;
+        document.getElementById('f-bruto').textContent = Number(compra.peso_bruto).toFixed(1) + ' Kg';
+        document.getElementById('f-tara').textContent = Number(compra.tara).toFixed(1) + ' Kg';
+        document.getElementById('f-neto').textContent = Number(compra.peso_neto).toFixed(1) + ' Kg';
+        document.getElementById('f-humedad').textContent = compra.humedad + '%';
+        document.getElementById('f-factor').textContent = compra.factor;
+        document.getElementById('f-broca').textContent = (compra.broca || 0) + '%';
+
+        const ajuste = Number(compra.ajuste_factor || 0);
+        document.getElementById('f-ajuste').textContent = (ajuste >= 0 ? '+$' : '-$') + Math.abs(ajuste).toLocaleString('es-CO');
+        document.getElementById('f-descuento').textContent = '-$' + Number(compra.descuento_humedad || 0).toLocaleString('es-CO');
+        document.getElementById('f-precio-kg').textContent = '$' + Number(compra.precio_final_kg).toLocaleString('es-CO');
+        document.getElementById('f-total').textContent = '$' + Number(compra.total_neto).toLocaleString('es-CO', { maximumFractionDigits: 0 });
+    }
+</script>
+
+</body>
+</html>
