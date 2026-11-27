@@ -22,12 +22,16 @@ const lblTotalNeto = document.getElementById('lbl_total_neto');
 const formCompra = document.getElementById('form-compra');
 const tablaCompras = document.getElementById('tabla-compras');
 
+// Elementos del panel de precio de la carga
+const inputPrecioCarga = document.getElementById('input-precio-carga');
+const btnGuardarPrecio = document.getElementById('btn-guardar-precio');
+
 // Parámetros dinámicos (se actualizan desde la BD al cargar)
 let precioBaseKg = 12500;
 let factorBase = 94;
 let humedadMaxima = 12.0;
 
-// Variables numéricas del cálculo actual para enviar limpias al backend
+// Variables numéricas del cálculo actual
 let calculoActual = {
     tara: 0,
     peso_neto: 0,
@@ -54,12 +58,50 @@ async function cargarParametrosDelDia() {
             factorBase = parseInt(json.data.factor_base) || 94;
             humedadMaxima = parseFloat(json.data.humedad_maxima) || 12.0;
 
+            if (inputPrecioCarga) inputPrecioCarga.value = precioCarga;
+
             const lblPrecioBase = document.getElementById('lbl_precio_base');
             if (lblPrecioBase) lblPrecioBase.innerText = '$' + precioBaseKg.toLocaleString('es-CO');
         }
     } catch (error) {
         console.warn('Usando parámetros por defecto:', error);
     }
+}
+
+// Actualizar precio de la carga en MySQL
+if (btnGuardarPrecio) {
+    btnGuardarPrecio.addEventListener('click', async () => {
+        const nuevoPrecioCarga = parseFloat(inputPrecioCarga.value);
+        if (!nuevoPrecioCarga || nuevoPrecioCarga <= 0) {
+            alert('⚠️ Ingresa un valor válido para la carga de café.');
+            return;
+        }
+
+        try {
+            const res = await fetch('controladores/ParametroController.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    precio_carga: nuevoPrecioCarga,
+                    factor_base: factorBase,
+                    humedad_maxima: humedadMaxima
+                })
+            });
+            const json = await res.json();
+
+            if (json.success) {
+                await cargarParametrosDelDia();
+                calcularLiquidacion();
+                document.getElementById('panel-precio-carga').style.display = 'none';
+                alert(`✅ Precio actualizado: $${nuevoPrecioCarga.toLocaleString('es-CO')} por carga ($${precioBaseKg.toLocaleString('es-CO')}/Kg).`);
+            } else {
+                alert(`❌ No se pudo actualizar el precio: ${json.message}`);
+            }
+        } catch (error) {
+            console.error('Error al actualizar precio:', error);
+            alert('❌ Error de conexión con el servidor.');
+        }
+    });
 }
 
 function abrirFactura(datosFactura) {
@@ -188,13 +230,16 @@ function calcularLiquidacion() {
     };
 }
 
-[inputSacos, inputPesoBruto, inputHumedad, inputFactor].forEach(input => {
-    if (input) input.addEventListener('input', calcularLiquidacion);
+['input', 'change', 'keyup'].forEach(evento => {
+    [inputSacos, inputPesoBruto, inputHumedad, inputFactor].forEach(input => {
+        if (input) input.addEventListener(evento, calcularLiquidacion);
+    });
 });
 
 // 3. Envío del Formulario hacia CompraController.php
 formCompra.addEventListener('submit', async (e) => {
     e.preventDefault();
+    calcularLiquidacion();
 
     const cedula = txtCedula.value.trim();
     const nombre = txtNombre.value.trim();

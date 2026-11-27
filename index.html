@@ -181,12 +181,23 @@
 
 <script type="module" src="js/liquidacion.js"></script>
 <script>
-    // 1. Protección de ruta: redirigir a login.html si no hay sesión activa
-    const usuarioGuardado = JSON.parse(localStorage.getItem('comcafe_usuario') || 'null');
-    if (!usuarioGuardado) {
+    // 1. Protección de ruta segura (soporta valores corruptos como "undefined")
+    let usuarioGuardado = null;
+    try {
+        const rawUsuario = localStorage.getItem('comcafe_usuario');
+        if (rawUsuario && rawUsuario !== 'undefined' && rawUsuario !== 'null') {
+            usuarioGuardado = JSON.parse(rawUsuario);
+        } else {
+            localStorage.removeItem('comcafe_usuario');
+        }
+    } catch (e) {
+        localStorage.removeItem('comcafe_usuario');
+    }
+
+    if (!usuarioGuardado || !usuarioGuardado.nombre) {
         window.location.href = 'login.html';
     } else {
-        document.getElementById('info-usuario').textContent = `👤 ${usuarioGuardado.nombre} (${usuarioGuardado.rol})`;
+        document.getElementById('info-usuario').textContent = `👤 ${usuarioGuardado.nombre} (${usuarioGuardado.rol || 'Operador'})`;
     }
 
     // 2. Mostrar / ocultar panel de precio de la carga
