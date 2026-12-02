@@ -3,8 +3,8 @@
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../modelos/Caficultor.php';
-// require_once __DIR__ . '/../middleware/auth.php';
-// verificarSesion(); // Descomenta cuando conectes el login con $_SESSION['usuario_id']
+require_once __DIR__ . '/../middleware/auth.php';
+verificarSesion();
 
 $metodo = $_SERVER['REQUEST_METHOD'];
 

@@ -1,6 +1,8 @@
 <?php
 // controladores/CompraController.php
 header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/../middleware/auth.php';
+verificarSesion();
 require_once __DIR__ . '/../modelos/Compra.php';
 
 $metodo = $_SERVER['REQUEST_METHOD'];

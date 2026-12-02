@@ -26,6 +26,15 @@ Aplicación web full-stack desarrollada para gestionar la compra, análisis fís
 * **Servidor Local & Control de Versiones:** Apache (XAMPP) y Git / GitHub.
 
 ---
+## ⚙️ Instalación y Ejecución en Local (XAMPP)
+
+1. **Ubicar el proyecto:** Clona o copia la carpeta `COMCAFE` dentro del directorio `htdocs` de XAMPP (`C:\xampp\htdocs\COMCAFE`).
+2. **Iniciar servicios:** Abre el Panel de Control de XAMPP e inicia los módulos **Apache** y **MySQL**.
+3. **Crear e importar la base de datos:**
+   - Ingresa en tu navegador a `http://localhost/phpmyadmin`.
+   - Crea una nueva base de datos llamada **`comcafe_db`** (cotejamiento `utf8mb4_unicode_ci`).
+   - Selecciona `comcafe_db`, ve a la pestaña **Importar**, selecciona el archivo `database/comcafe_db.sql` y haz clic en **Importar**.
+4. **Abrir la aplicación:** Accede en tu navegador a `http://localhost/COMCAFE/login.html` para iniciar sesión (o `http://localhost/COMCAFE/`).
 
 ## 📂 Estructura del Proyecto
 
